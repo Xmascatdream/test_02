@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>BMI & 體脂率計算器</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        input, select { margin: 5px; padding: 5px; width: 150px; }
+        button { padding: 8px 15px; margin-top: 10px; }
+        .result { margin-top: 15px; font-weight: bold; padding: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h2>BMI & 體脂率計算器 (WHO 標準)</h2>
+    <label>性別: </label>
+    <select id="gender">
+        <option value="male">男</option>
+        <option value="female">女</option>
+    </select><br>
+    <label>年齡: </label>
+    <input type="number" id="age" step="1"><br>
+    <label>身高 (公分): </label>
+    <input type="number" id="height" step="0.1"><br>
+    <label>體重 (公斤): </label>
+    <input type="number" id="weight" step="0.1"><br>
+    <button onclick="calculate()">計算</button>
+
+    <div class="result" id="result"></div>
+
+    <script>
+        function calculate() {
+            let gender = document.getElementById('gender').value;
+            let age = parseFloat(document.getElementById('age').value);
+            let height_cm = parseFloat(document.getElementById('height').value);
+            let weight_kg = parseFloat(document.getElementById('weight').value);
+
+            if (isNaN(height_cm) || isNaN(weight_kg) || isNaN(age) || age <= 0 || height_cm <= 0 || weight_kg <= 0) {
+                document.getElementById('result').innerHTML = "請輸入有效數值！";
+                document.getElementById('result').style.backgroundColor = "white";
+                return;
+            }
+
+            let height_m = height_cm / 100;
+            let bmi = weight_kg / (height_m * height_m);
+
+            // WHO 標準分類
+            let category = "";
+            let color = "";
+            if (bmi < 18.5) { category = "過輕"; color = "lightgreen"; }
+            else if (bmi < 25) { category = "正常"; color = "lightblue"; }
+            else if (bmi < 30) { category = "過重"; color = "yellow"; }
+            else { category = "肥胖"; color = "red"; }
+
+            // 體脂率估算 (Deurenberg公式)
+            let sexFactor = (gender === "male") ? 1 : 0;
+            let bodyFat = 1.20 * bmi + 0.23 * age - 10.8 * sexFactor - 5.4;
+
+            document.getElementById('result').innerHTML =
+                `您的 BMI = ${bmi.toFixed(2)}<br>` +
+                `分類：${category} (WHO 標準)<br>` +
+                `體脂率估算：約 ${bodyFat.toFixed(1)}%<br>` +
+                `標準：<br>
+                <18.5：過輕<br>
+                18.5 ~ 24.9：正常<br>
+                25 ~ 29.9：過重<br>
+                ≥30：肥胖`;
+            document.getElementById('result').style.backgroundColor = color;
+        }
+    </script>
+</body>
+</html>
